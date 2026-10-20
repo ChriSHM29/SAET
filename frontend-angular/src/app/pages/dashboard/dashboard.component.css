@@ -1,0 +1,15 @@
+.admin-page { min-height: calc(100vh - 72px); background: #f3f6fb; }
+.saet-navbar { background: #1a237e; }
+.brand-shield { font-size: 2rem; }
+.text-saet { color: #1a237e !important; }
+.btn-saet { background: #1f2a8a; color: #fff; border: 0; }
+.btn-saet:hover { background: #111a63; color: #fff; }
+.stat-card { border-radius: 1rem; transition: transform .2s ease, box-shadow .2s ease; }
+.stat-card:hover { transform: translateY(-2px); }
+.stat-icon { width: 56px; height: 56px; border-radius: 14px; display: grid; place-items: center; font-size: 1.5rem; }
+.table th { color: #1a237e; font-size: .85rem; text-transform: uppercase; letter-spacing: .03em; }
+.qr-img { width: 360px; max-width: 100%; }
+.modal { background: rgba(13, 22, 66, .45); }
+.form-control:focus, .form-check-input:focus { border-color: #1f2a8a; box-shadow: 0 0 0 .25rem rgba(31,42,138,.15); }
+.form-check-input:checked { background-color: #1f2a8a; border-color: #1f2a8a; }
+@media (max-width: 576px) { .navbar-brand { font-size: 1.35rem !important; } }

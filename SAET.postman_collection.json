@@ -1,0 +1,430 @@
+{
+  "info": {
+    "name": "SAET API",
+    "description": "Coleccion base para probar el backend del Sistema Anti-Estafas Turisticas.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/health"
+      }
+    },
+    {
+      "name": "Public Stats",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/public/stats"
+      }
+    },
+    {
+      "name": "Login Admin",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.data && json.data.token) {",
+              "  pm.collectionVariables.set('token', json.data.token);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuario\": \"admin\",\n  \"password\": \"admin123\"\n}"
+        },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
+      "name": "Usuario Actual",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/me"
+      }
+    },
+    {
+      "name": "Login Operador",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.data && json.data.token) {",
+              "  pm.collectionVariables.set('operatorToken', json.data.token);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuario\": \"operador\",\n  \"password\": \"operador123\"\n}"
+        },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
+      "name": "Operador Lista Operadores",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{operatorToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/operators"
+      }
+    },
+    {
+      "name": "Listar Operadores",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/operators"
+      }
+    },
+    {
+      "name": "Crear Operador Guia",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "const suffix = Date.now().toString().slice(-8);",
+              "pm.collectionVariables.set('testDocumento', suffix);",
+              "pm.collectionVariables.set('testCodigo', `MINCETUR-GUIA-${suffix}`);"
+            ],
+            "type": "text/javascript"
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.data && json.data.id) {",
+              "  pm.collectionVariables.set('operatorId', String(json.data.id));",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tipo\": \"GUIA\",\n  \"nombres\": \"Operador\",\n  \"apellidos\": \"Prueba\",\n  \"documento\": \"{{testDocumento}}\",\n  \"codigoAutorizacion\": \"{{testCodigo}}\",\n  \"telefono\": \"987654321\",\n  \"correo\": \"operador.prueba@saet.com\",\n  \"direccion\": \"Direccion de prueba\"\n}"
+        },
+        "url": "{{baseUrl}}/api/operators"
+      }
+    },
+    {
+      "name": "Generar QR",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.data && json.data.token) {",
+              "  pm.collectionVariables.set('qrToken', json.data.token);",
+              "}",
+              "if (json.data && json.data.qrToken && json.data.qrToken.id) {",
+              "  pm.collectionVariables.set('qrId', String(json.data.qrToken.id));",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"idOperador\": {{operatorId}}\n}"
+        },
+        "url": "{{baseUrl}}/api/qr/generate"
+      }
+    },
+    {
+      "name": "Verificar QR",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"token\": \"{{qrToken}}\"\n}"
+        },
+        "url": "{{baseUrl}}/api/qr/verify"
+      }
+    },
+    {
+      "name": "Generar QR Para Suspender",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.data && json.data.token) {",
+              "  pm.collectionVariables.set('qrTokenSuspension', json.data.token);",
+              "}",
+              "if (json.data && json.data.qrToken && json.data.qrToken.id) {",
+              "  pm.collectionVariables.set('qrIdSuspension', String(json.data.qrToken.id));",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"idOperador\": {{operatorId}}\n}"
+        },
+        "url": "{{baseUrl}}/api/qr/generate"
+      }
+    },
+    {
+      "name": "Suspender Operador",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"estado\": \"SUSPENDIDO\"\n}"
+        },
+        "url": "{{baseUrl}}/api/operators/{{operatorId}}/status"
+      }
+    },
+    {
+      "name": "Verificar QR Con Operador Suspendido",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"token\": \"{{qrTokenSuspension}}\"\n}"
+        },
+        "url": "{{baseUrl}}/api/qr/verify"
+      }
+    },
+    {
+      "name": "Operador No Puede Cambiar Estado",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{operatorToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"estado\": \"REVOCADO\"\n}"
+        },
+        "url": "{{baseUrl}}/api/operators/{{operatorId}}/status"
+      }
+    },
+    {
+      "name": "Reactivar Operador",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"estado\": \"ACTIVO\"\n}"
+        },
+        "url": "{{baseUrl}}/api/operators/{{operatorId}}/status"
+      }
+    },
+    {
+      "name": "Revocar QR",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/qr/{{qrId}}/revoke"
+      }
+    },
+    {
+      "name": "Operador No Puede Revocar QR",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{operatorToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/qr/{{qrId}}/revoke"
+      }
+    },
+    {
+      "name": "Verificar QR Revocado",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"token\": \"{{qrToken}}\"\n}"
+        },
+        "url": "{{baseUrl}}/api/qr/verify"
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3015"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "operatorToken",
+      "value": ""
+    },
+    {
+      "key": "operatorId",
+      "value": "1"
+    },
+    {
+      "key": "qrId",
+      "value": ""
+    },
+    {
+      "key": "qrToken",
+      "value": ""
+    },
+    {
+      "key": "qrIdSuspension",
+      "value": ""
+    },
+    {
+      "key": "qrTokenSuspension",
+      "value": ""
+    },
+    {
+      "key": "testDocumento",
+      "value": ""
+    },
+    {
+      "key": "testCodigo",
+      "value": ""
+    }
+  ]
+}

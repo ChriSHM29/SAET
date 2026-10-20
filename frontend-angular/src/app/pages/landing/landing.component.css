@@ -1,0 +1,11 @@
+.saet-navbar { background: #1a237e; }
+.brand-shield { font-size: 2rem; }
+.text-saet { color: #1a237e !important; }
+.hero-section { background: linear-gradient(135deg, #1a237e 0%, #0d1642 100%); min-height: 72vh; display: flex; align-items: center; }
+.qr-demo-card { max-width: 420px; border-radius: 1.5rem; }
+.phone-demo { width: 250px; height: 250px; border: 3px dashed #00bcd4; border-radius: 1.25rem; display: grid; place-items: center; position: relative; overflow: hidden; }
+.scan-line { position: absolute; height: 3px; width: 80%; background: #00bcd4; top: 30%; animation: scan 2.5s ease-in-out infinite; }
+.feature-card { border-radius: 1rem; transition: transform .2s ease; }
+.feature-card:hover { transform: translateY(-4px); }
+.feature-icon { width: 70px; height: 70px; border-radius: 18px; display: grid; place-items: center; font-size: 2rem; }
+@keyframes scan { 0%,100% { top: 20%; } 50% { top: 78%; } }

@@ -1,0 +1,82 @@
+<nav class="navbar navbar-expand-lg navbar-dark saet-navbar shadow-sm sticky-top">
+  <div class="container py-2">
+    <a class="navbar-brand fw-bold fs-3 d-flex align-items-center gap-3" routerLink="/">
+      <span class="brand-shield">🛡️</span> SAET
+    </a>
+    <a routerLink="/" class="btn btn-outline-light">← Volver</a>
+  </div>
+</nav>
+
+<main class="scanner-page py-5">
+  <div class="container">
+    @if (!result) {
+      <section class="mx-auto scanner-panel">
+        <div class="text-center mb-4">
+          <h1 class="fw-bold text-saet">Escanea el código QR</h1>
+          <p class="text-muted">Apunta la cámara al QR del operador o pega manualmente el token generado.</p>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4 mb-4">
+          <div class="card-body p-4 text-center">
+            <div class="scanner-box mx-auto mb-4 position-relative">
+              <div id="reader" class="reader-box"></div>
+              <div class="scanner-frame"></div>
+            </div>
+            <div class="d-flex justify-content-center gap-3 flex-wrap">
+              <button class="btn btn-saet btn-lg" (click)="startCamera()" [disabled]="cameraOn">📷 Activar Cámara</button>
+              <button class="btn btn-outline-secondary btn-lg" (click)="stopCamera()" [disabled]="!cameraOn">⏹️ Detener</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="text-center text-muted my-4">o</div>
+
+        <div class="card border-0 shadow-sm rounded-4">
+          <div class="card-body p-4">
+            <label class="form-label fw-semibold text-center d-block">Ingresa el código manualmente</label>
+            <div class="row g-3 align-items-stretch">
+              <div class="col-md-9">
+                <textarea class="form-control font-monospace" rows="4" [(ngModel)]="token" name="manualToken" placeholder="Pega el token del QR aquí..."></textarea>
+              </div>
+              <div class="col-md-3 d-grid">
+                <button class="btn btn-saet btn-lg" (click)="verify()">Verificar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        @if (error) {
+          <div class="alert alert-danger fw-semibold mt-4 text-center">{{ error }}</div>
+        }
+      </section>
+    }
+
+    @if (result) {
+      <section class="mx-auto scanner-panel">
+        <div class="card border-0 shadow-lg rounded-4 text-center" [ngClass]="result.valid ? 'result-valid' : 'result-invalid'">
+          <div class="card-body p-5">
+            <div class="result-icon mb-3">{{ result.valid ? '✅' : '❌' }}</div>
+            <h2 class="fw-bold">{{ result.valid ? 'Credencial Válida' : 'Credencial Inválida' }}</h2>
+            <p class="lead text-muted">{{ result.message }}</p>
+
+            @if (result.operator) {
+              <div class="card bg-light border-0 text-start mt-4 mb-4">
+                <div class="card-body">
+                  <div class="d-flex justify-content-between flex-wrap gap-2 mb-3">
+                    <span class="badge bg-primary">{{ result.operator.tipo }}</span>
+                    <span class="badge" [ngClass]="result.operator.estado === 'ACTIVO' ? 'bg-success' : 'bg-danger'">{{ result.operator.estado }}</span>
+                  </div>
+                  <h4 class="fw-bold text-saet">{{ result.operator.displayName || result.operator.razonSocial || result.operator.nombres }}</h4>
+                  <p class="mb-1"><strong>Documento:</strong> {{ result.operator.documento }}</p>
+                  <p class="mb-0"><strong>Código:</strong> {{ result.operator.codigoAutorizacion }}</p>
+                </div>
+              </div>
+            }
+
+            <button class="btn btn-saet btn-lg" (click)="scanAgain()">📷 Verificar otro</button>
+          </div>
+        </div>
+      </section>
+    }
+  </div>
+</main>

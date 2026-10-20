@@ -1,0 +1,96 @@
+<nav class="navbar navbar-expand-lg navbar-dark saet-navbar shadow-sm">
+  <div class="container py-2">
+    <a class="navbar-brand fw-bold fs-3 d-flex align-items-center gap-3" routerLink="/">
+      <span class="brand-shield">🛡️</span> SAET
+    </a>
+    <div class="ms-auto d-flex gap-2">
+      <a routerLink="/scanner" class="btn btn-outline-light">Verificar QR</a>
+      <a routerLink="/login" class="btn btn-light text-saet fw-semibold">Admin</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <section class="hero-section py-5">
+    <div class="container py-5">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-6 text-white">
+          <span class="badge bg-info-subtle text-info-emphasis mb-3 px-3 py-2">Sistema Anti-Estafas Turísticas</span>
+          <h1 class="display-4 fw-bold mb-4">Verifica la autenticidad de tu guía turístico</h1>
+          <p class="lead mb-4">Escanea el código QR de un guía o agencia para confirmar que está registrado, activo y autorizado.</p>
+          <div class="d-flex flex-wrap gap-3">
+            <a routerLink="/scanner" class="btn btn-info btn-lg fw-bold text-white px-4">📷 Escanear QR</a>
+            <a routerLink="/login" class="btn btn-outline-light btn-lg px-4">🔐 Acceso Admin</a>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="card border-0 shadow-lg qr-demo-card mx-auto">
+            <div class="card-body p-5 text-center">
+              <div class="phone-demo mx-auto mb-4">
+                <div class="scan-line"></div>
+                <span class="display-1">📱</span>
+                <p class="fw-semibold text-muted mb-0">Escanea el QR</p>
+              </div>
+              <p class="text-muted mb-0">Verificación rápida para turistas sin crear cuenta.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-5 bg-light">
+    <div class="container">
+      <h2 class="text-center fw-bold text-saet mb-5">¿Cómo funciona?</h2>
+      <div class="row g-4">
+        <div class="col-md-4">
+          <div class="card h-100 border-0 shadow-sm feature-card">
+            <div class="card-body text-center p-4">
+              <div class="feature-icon bg-primary-subtle text-primary mx-auto mb-3">📷</div>
+              <h5 class="fw-bold">Escanea el QR</h5>
+              <p class="text-muted mb-0">El turista usa la cámara para leer el código del operador.</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card h-100 border-0 shadow-sm feature-card">
+            <div class="card-body text-center p-4">
+              <div class="feature-icon bg-success-subtle text-success mx-auto mb-3">✅</div>
+              <h5 class="fw-bold">Verificación instantánea</h5>
+              <p class="text-muted mb-0">El sistema valida el token, la vigencia y el estado del operador.</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card h-100 border-0 shadow-sm feature-card">
+            <div class="card-body text-center p-4">
+              <div class="feature-icon bg-info-subtle text-info mx-auto mb-3">🛡️</div>
+              <h5 class="fw-bold">Viaja seguro</h5>
+              <p class="text-muted mb-0">Reduce estafas por credenciales falsas o operadores informales.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-5">
+    <div class="container">
+      <div class="row g-4 text-center">
+        <div class="col-md-4">
+          <div class="card border-0 shadow-sm p-4"><h3 class="fw-bold text-saet">{{ total }}</h3><p class="text-muted mb-0">Operadores registrados</p></div>
+        </div>
+        <div class="col-md-4">
+          <div class="card border-0 shadow-sm p-4"><h3 class="fw-bold text-saet">{{ verificaciones }}</h3><p class="text-muted mb-0">Verificaciones realizadas</p></div>
+        </div>
+        <div class="col-md-4">
+          <div class="card border-0 shadow-sm p-4"><h3 class="fw-bold text-saet">{{ activos }}</h3><p class="text-muted mb-0">Operadores activos</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="py-4 text-center bg-dark text-white-50">
+  <div class="container">© 2026 SAET - Sistema Anti-Estafas Turísticas · Versión Angular + Bootstrap</div>
+</footer>

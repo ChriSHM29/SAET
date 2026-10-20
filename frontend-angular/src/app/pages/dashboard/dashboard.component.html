@@ -1,0 +1,228 @@
+<nav class="navbar navbar-expand-lg navbar-dark saet-navbar shadow-sm sticky-top">
+  <div class="container-fluid px-4">
+    <a class="navbar-brand fw-bold fs-3 d-flex align-items-center gap-3" routerLink="/dashboard">
+      <span class="brand-shield">🛡️</span> SAET Admin
+    </a>
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+      <span class="text-white-50 me-2 d-none d-md-inline">{{ userName }}</span>
+      <a routerLink="/scanner" class="btn btn-outline-light btn-sm">📷 Ver QR</a>
+      <button class="btn btn-outline-light btn-sm" (click)="logout()">🚪 Salir</button>
+    </div>
+  </div>
+</nav>
+
+<main class="admin-page py-4">
+  <div class="container-fluid px-4 px-lg-5">
+    @if (message) {
+      <div class="alert alert-success fw-semibold shadow-sm">{{ message }}</div>
+    }
+    @if (error) {
+      <div class="alert alert-danger fw-semibold shadow-sm">{{ error }}</div>
+    }
+
+    <section class="row g-4 mb-4">
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm stat-card h-100">
+          <div class="card-body d-flex align-items-center gap-3">
+            <div class="stat-icon bg-primary-subtle text-primary">👥</div>
+            <div><h3 class="fw-bold mb-0">{{ total }}</h3><span class="text-muted">Total Operadores</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm stat-card h-100">
+          <div class="card-body d-flex align-items-center gap-3">
+            <div class="stat-icon bg-success-subtle text-success">✅</div>
+            <div><h3 class="fw-bold mb-0">{{ activos }}</h3><span class="text-muted">Activos</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm stat-card h-100">
+          <div class="card-body d-flex align-items-center gap-3">
+            <div class="stat-icon bg-warning-subtle text-warning">⚠️</div>
+            <div><h3 class="fw-bold mb-0">{{ suspendidos }}</h3><span class="text-muted">Suspendidos</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm stat-card h-100">
+          <div class="card-body d-flex align-items-center gap-3">
+            <div class="stat-icon bg-danger-subtle text-danger">🚫</div>
+            <div><h3 class="fw-bold mb-0">{{ revocados }}</h3><span class="text-muted">Revocados</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card border-0 shadow-sm mb-4">
+      <div class="card-body">
+        <div class="row g-3 align-items-center">
+          <div class="col-12 col-lg-8">
+            <div class="input-group input-group-lg">
+              <span class="input-group-text bg-white">🔍</span>
+              <input class="form-control" type="text" placeholder="Buscar por nombre, documento o código..." [(ngModel)]="search" name="search" (keyup.enter)="load()">
+              <button class="btn btn-outline-secondary" (click)="load()">Buscar</button>
+            </div>
+          </div>
+          <div class="col-12 col-lg-4 text-lg-end">
+            <button class="btn btn-saet btn-lg w-100 w-lg-auto" (click)="openNewModal()">➕ Nuevo Operador</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card border-0 shadow-sm">
+      <div class="card-header bg-white py-3">
+        <h5 class="mb-0 fw-bold text-saet">Operadores registrados</h5>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Tipo</th>
+              <th>Nombre/Razón Social</th>
+              <th>Documento</th>
+              <th>Código</th>
+              <th>Estado</th>
+              <th class="text-center">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (op of operators; track op.id) {
+              <tr>
+                <td>
+                  <span class="badge rounded-pill bg-light text-saet border">{{ op.tipo === 'GUIA' ? '👤 Guía' : '🏢 Agencia' }}</span>
+                </td>
+                <td class="fw-semibold">{{ nameOf(op) }}</td>
+                <td>{{ op.documento }}</td>
+                <td><code>{{ op.codigoAutorizacion }}</code></td>
+                <td>
+                  <span class="badge rounded-pill" [ngClass]="{
+                    'bg-success': op.estado === 'ACTIVO',
+                    'bg-warning text-dark': op.estado === 'SUSPENDIDO',
+                    'bg-danger': op.estado === 'REVOCADO'
+                  }">{{ op.estado }}</span>
+                </td>
+                <td>
+                  <div class="d-flex justify-content-center flex-wrap gap-2">
+                    <button class="btn btn-outline-primary btn-sm" (click)="openEditModal(op)">✏️</button>
+                    <button class="btn btn-primary btn-sm" (click)="generate(op)" [disabled]="op.estado !== 'ACTIVO'">QR</button>
+                    @if (isAdmin) {
+                      <button class="btn btn-outline-success btn-sm" (click)="change(op, 'ACTIVO')">✅</button>
+                      <button class="btn btn-outline-warning btn-sm" (click)="change(op, 'SUSPENDIDO')">⚠️</button>
+                      <button class="btn btn-outline-danger btn-sm" (click)="change(op, 'REVOCADO')">🚫</button>
+                      <button class="btn btn-danger btn-sm" (click)="remove(op)">🗑️</button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6" class="text-center py-5 text-muted">No se encontraron operadores registrados.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</main>
+
+@if (operatorModalOpen) {
+  <div class="modal-backdrop fade show"></div>
+  <div class="modal fade show d-block" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content border-0 shadow-lg rounded-4">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold text-saet">{{ editingId ? 'Editar Operador' : 'Nuevo Operador' }}</h5>
+          <button type="button" class="btn-close" (click)="closeOperatorModal()"></button>
+        </div>
+        <div class="modal-body p-4">
+          <form (ngSubmit)="save()">
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Tipo de operador</label>
+              <div class="d-flex gap-3 flex-wrap">
+                <label class="form-check">
+                  <input class="form-check-input" type="radio" name="tipo" value="GUIA" [(ngModel)]="form.tipo" [disabled]="!!editingId">
+                  <span class="form-check-label">👤 Guía turístico</span>
+                </label>
+                <label class="form-check">
+                  <input class="form-check-input" type="radio" name="tipo" value="AGENCIA" [(ngModel)]="form.tipo" [disabled]="!!editingId">
+                  <span class="form-check-label">🏢 Agencia</span>
+                </label>
+              </div>
+              @if (editingId) {
+                <small class="text-muted d-block mt-2">El tipo, documento y código de autorización no se modifican durante la edición.</small>
+              }
+            </div>
+
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Nombres *</label>
+                <input type="text" name="nombres" class="form-control" [(ngModel)]="form.nombres" required>
+              </div>
+              @if (form.tipo === 'GUIA') {
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold">Apellidos *</label>
+                  <input type="text" name="apellidos" class="form-control" [(ngModel)]="form.apellidos" required>
+                </div>
+              }
+              @if (form.tipo === 'AGENCIA') {
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold">Razón social *</label>
+                  <input type="text" name="razonSocial" class="form-control" [(ngModel)]="form.razonSocial" required>
+                </div>
+              }
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Documento *</label>
+                <input type="text" name="documento" class="form-control" [(ngModel)]="form.documento" [readonly]="!!editingId" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Código autorización *</label>
+                <input type="text" name="codigoAutorizacion" class="form-control" [(ngModel)]="form.codigoAutorizacion" [readonly]="!!editingId" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Teléfono</label>
+                <input type="tel" name="telefono" class="form-control" [(ngModel)]="form.telefono">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Correo</label>
+                <input type="email" name="correo" class="form-control" [(ngModel)]="form.correo">
+              </div>
+              <div class="col-12">
+                <label class="form-label fw-semibold">Dirección</label>
+                <textarea name="direccion" class="form-control" rows="2" [(ngModel)]="form.direccion"></textarea>
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2 mt-4">
+              <button type="button" class="btn btn-outline-secondary" (click)="closeOperatorModal()">Cancelar</button>
+              <button type="submit" class="btn btn-saet" [disabled]="loading">{{ loading ? 'Guardando...' : 'Guardar Operador' }}</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+@if (qrModalOpen && qr) {
+  <div class="modal-backdrop fade show"></div>
+  <div class="modal fade show d-block" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg rounded-4">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold text-saet">Código QR del Operador</h5>
+          <button type="button" class="btn-close" (click)="qrModalOpen=false"></button>
+        </div>
+        <div class="modal-body text-center p-4">
+          <img [src]="qr.qrImage" alt="Código QR" class="qr-img img-fluid shadow-sm rounded-3 mb-3">
+          <p class="text-muted mb-1">Muestre este código a los turistas para que verifiquen su autenticidad.</p>
+          <small class="text-muted d-block mb-3">Expira: {{ qr.expiresAt }}</small>
+          <textarea class="form-control font-monospace small" rows="4" readonly>{{ qr.token }}</textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+}
