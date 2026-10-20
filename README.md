@@ -182,6 +182,8 @@ APP_DEMO_READ_ONLY=true
 
 La guía completa para Render y la validación posterior está en [`docs/despliegue-demo.md`](docs/despliegue-demo.md).
 
+El repositorio incluye CI/CD con GitHub Actions: ejecuta las pruebas del backend, compila Angular, valida la imagen Docker y puede activar Render mediante el secreto `RENDER_DEPLOY_HOOK_URL`.
+
 ## Scripts utiles
 
 Backend:

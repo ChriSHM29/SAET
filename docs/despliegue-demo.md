@@ -29,6 +29,26 @@ Health Check Path: /api/health
 Auto-Deploy: Yes
 ```
 
+## CI/CD con GitHub Actions
+
+El workflow `.github/workflows/ci-cd.yml` se ejecuta en cada pull request y en cada push a `main`. Valida, en orden:
+
+1. pruebas y sintaxis del backend;
+2. compilación de producción del frontend;
+3. construcción completa de la imagen Docker;
+4. despliegue opcional a Render, únicamente si los controles anteriores terminan correctamente.
+
+Para que GitHub Actions controle el despliegue:
+
+1. En Render, abrir **Settings > Deploy Hook** y copiar la URL del hook.
+2. En GitHub, abrir **Settings > Secrets and variables > Actions**.
+3. Crear el secreto `RENDER_DEPLOY_HOOK_URL` con esa URL.
+4. Desactivar **Auto-Deploy** en Render para evitar que Render despliegue antes de que termine CI.
+
+Si se prefiere conservar **Auto-Deploy**, no se debe crear el secreto: GitHub Actions seguirá validando el proyecto, pero Render iniciará el despliegue directamente al recibir el push.
+
+Dependabot queda configurado para revisar semanalmente dependencias npm y mensualmente las acciones utilizadas por el workflow.
+
 Variables requeridas:
 
 ```text
