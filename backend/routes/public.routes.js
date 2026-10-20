@@ -1,7 +1,15 @@
 const express = require('express');
 const db = require('../config/db');
+const { isDemoReadOnly } = require('../config/demo');
 
 const router = express.Router();
+
+router.get('/config', (req, res) => {
+  res.json({
+    success: true,
+    data: { demoReadOnly: isDemoReadOnly() }
+  });
+});
 
 router.get('/stats', async (req, res, next) => {
   try {

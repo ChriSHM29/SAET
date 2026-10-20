@@ -12,7 +12,7 @@ WORKDIR /build/backend
 COPY backend/package*.json ./
 RUN npm ci --omit=dev
 COPY backend/ ./
-RUN npm run check
+RUN npm test
 
 FROM node:22-alpine
 

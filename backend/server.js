@@ -5,6 +5,7 @@ const cors = require('cors');
 const helmet = require('helmet');
 const path = require('path');
 const db = require('./config/db');
+const { demoReadOnly } = require('./middleware/demo-read-only');
 
 const {
   requestLogger,
@@ -48,6 +49,7 @@ app.use(express.urlencoded({ extended: true }));
 
 // Logging de requests
 app.use(requestLogger);
+app.use(demoReadOnly);
 
 // Health check
 app.get('/api/health', async (req, res) => {

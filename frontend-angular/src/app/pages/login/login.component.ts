@@ -1,7 +1,8 @@
-import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
+import { SaetApiService } from '../../core/services/saet-api.service';
 
 @Component({
     imports: [FormsModule, RouterLink],
@@ -9,8 +10,9 @@ import { AuthService } from '../../core/services/auth.service';
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './login.component.css'
 })
-export class LoginComponent {
+export class LoginComponent implements OnInit {
   private auth = inject(AuthService);
+  private api = inject(SaetApiService);
   private router = inject(Router);
 
   usuario = '';
@@ -19,6 +21,14 @@ export class LoginComponent {
   showPassword = false;
   loading = false;
   error = '';
+  demoReadOnly = false;
+
+  ngOnInit(): void {
+    this.api.getPublicConfig().subscribe({
+      next: res => this.demoReadOnly = res.data.demoReadOnly,
+      error: () => this.demoReadOnly = false
+    });
+  }
 
   login(): void {
     this.loading = true;

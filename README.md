@@ -174,6 +174,14 @@ La aplicación queda disponible en `http://localhost:3015`. La verificación de 
 
 Antes de un despliegue público, configurar valores aleatorios para `JWT_SECRET` y `QR_SECRET`, contraseñas nuevas para MySQL y el origen público permitido en `CORS_ORIGIN`. En modo producción el backend se niega a iniciar si falta alguna variable obligatoria.
 
+Para publicar una demo de portafolio sin permitir cambios persistentes, configurar:
+
+```env
+APP_DEMO_READ_ONLY=true
+```
+
+La guía completa para Render y la validación posterior está en [`docs/despliegue-demo.md`](docs/despliegue-demo.md).
+
 ## Scripts utiles
 
 Backend:

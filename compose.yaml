@@ -32,6 +32,7 @@ services:
       QR_SECRET: ${QR_SECRET:?Define QR_SECRET en .env}
       QR_EXPIRES_IN_MINUTES: ${QR_EXPIRES_IN_MINUTES:-43200}
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3015}
+      APP_DEMO_READ_ONLY: ${APP_DEMO_READ_ONLY:-true}
     depends_on:
       database:
         condition: service_healthy

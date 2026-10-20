@@ -3,6 +3,7 @@ const QRCode = require('qrcode');
 const { validationResult } = require('express-validator');
 const Operator = require('../models/Operator');
 const QRToken = require('../models/QRToken');
+const { isDemoReadOnly } = require('../config/demo');
 
 /**
  * Controlador de QR
@@ -148,7 +149,7 @@ class QRController {
         }
 
         if (qrToken.isExpired()) {
-          if (qrToken.estado === 'VIGENTE') await QRToken.markExpired();
+          if (qrToken.estado === 'VIGENTE' && !isDemoReadOnly()) await QRToken.markExpired();
           result.message = 'Credencial expirada';
           verificationResult = 'EXPIRADO';
           this.logVerification(decoded.operatorId, verificationResult, result.message);
@@ -277,6 +278,7 @@ class QRController {
    * Registrar verificación en base de datos (async, no bloqueante)
    */
   async logVerification(operatorId, verificationResult, message) {
+    if (isDemoReadOnly()) return;
     try {
       const db = require('../config/db');
       const result = ['VALIDO', 'INVALIDO', 'EXPIRADO', 'REVOCADO'].includes(verificationResult)

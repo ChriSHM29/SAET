@@ -9,6 +9,12 @@
       </div>
 
       <div class="login-body">
+        @if (demoReadOnly) {
+          <div class="alert alert-info small" role="status">
+            <strong>Demo de solo lectura</strong><br>
+            Usuario: <code>admin</code> · Contraseña: <code>admin123</code>
+          </div>
+        }
         <form (ngSubmit)="login()">
           
           <div class="form-group-saet">
@@ -58,7 +64,9 @@
               <span>Recordarme</span>
             </label>
 
-            <span class="text-muted small">Credenciales demo en README</span>
+            @if (!demoReadOnly) {
+              <span class="text-muted small">Credenciales demo en README</span>
+            }
           </div>
 
           @if (error) {

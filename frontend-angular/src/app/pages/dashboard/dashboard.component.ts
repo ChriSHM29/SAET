@@ -26,6 +26,7 @@ export class DashboardComponent implements OnInit {
   message = '';
   error = '';
   loading = false;
+  demoReadOnly = false;
 
   operatorModalOpen = false;
   qrModalOpen = false;
@@ -43,6 +44,10 @@ export class DashboardComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.api.getPublicConfig().subscribe({
+      next: res => this.demoReadOnly = res.data.demoReadOnly,
+      error: () => this.demoReadOnly = false
+    });
     this.load();
   }
 
@@ -80,12 +85,14 @@ export class DashboardComponent implements OnInit {
   }
 
   openNewModal(): void {
+    if (this.rejectDemoWrite()) return;
     this.editingId = null;
     this.form = this.emptyForm();
     this.operatorModalOpen = true;
   }
 
   openEditModal(op: Operator): void {
+    if (this.rejectDemoWrite()) return;
     this.editingId = op.id;
     this.form = { ...op };
     this.operatorModalOpen = true;
@@ -97,6 +104,7 @@ export class DashboardComponent implements OnInit {
   }
 
   save(): void {
+    if (this.rejectDemoWrite()) return;
     this.loading = true;
     this.error = '';
     this.message = '';
@@ -123,6 +131,7 @@ export class DashboardComponent implements OnInit {
   }
 
   change(op: Operator, estado: string): void {
+    if (this.rejectDemoWrite()) return;
     if (!this.isAdmin) {
       this.error = 'No cuenta con permisos para cambiar estados.';
       return;
@@ -138,6 +147,7 @@ export class DashboardComponent implements OnInit {
   }
 
   remove(op: Operator): void {
+    if (this.rejectDemoWrite()) return;
     if (!this.isAdmin) {
       this.error = 'No cuenta con permisos para eliminar operadores.';
       return;
@@ -154,6 +164,7 @@ export class DashboardComponent implements OnInit {
   }
 
   generate(op: Operator): void {
+    if (this.rejectDemoWrite()) return;
     this.api.generateQR(op.id).subscribe({
       next: res => {
         this.qr = res.data;
@@ -165,5 +176,11 @@ export class DashboardComponent implements OnInit {
 
   logout(): void {
     this.auth.logout();
+  }
+
+  private rejectDemoWrite(): boolean {
+    if (!this.demoReadOnly) return false;
+    this.error = 'La demo pública es de solo lectura. Puede explorar los datos y verificar credenciales QR.';
+    return true;
   }
 }

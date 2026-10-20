@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
-import { ApiResponse, Operator, OperatorsResponse, PublicStats, QRGenerateResponse, QRVerifyResponse } from '../../models/api.models';
+import { ApiResponse, Operator, OperatorsResponse, PublicConfig, PublicStats, QRGenerateResponse, QRVerifyResponse } from '../../models/api.models';
 
 @Injectable({ providedIn: 'root' })
 export class SaetApiService {
@@ -17,6 +17,10 @@ export class SaetApiService {
 
   getPublicStats() {
     return this.http.get<ApiResponse<PublicStats>>(`${environment.apiUrl}/public/stats`);
+  }
+
+  getPublicConfig() {
+    return this.http.get<ApiResponse<PublicConfig>>(`${environment.apiUrl}/public/config`);
   }
 
   createOperator(data: Partial<Operator>) {

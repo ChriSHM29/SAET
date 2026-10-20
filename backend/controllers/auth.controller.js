@@ -2,6 +2,7 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { validationResult } = require('express-validator');
 const User = require('../models/User');
+const { isDemoReadOnly } = require('../config/demo');
 
 /**
  * Controlador de Autenticación
@@ -48,7 +49,9 @@ class AuthController {
         });
       }
 
-      await User.updateLastAccess(user.id);
+      if (!isDemoReadOnly()) {
+        await User.updateLastAccess(user.id);
+      }
       
       // Generar JWT
       const token = jwt.sign(

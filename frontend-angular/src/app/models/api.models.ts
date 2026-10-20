@@ -47,6 +47,10 @@ export interface PublicStats {
   verificacionesRealizadas: number;
 }
 
+export interface PublicConfig {
+  demoReadOnly: boolean;
+}
+
 export interface QRGenerateResponse {
   qrToken: { id: number; estado: string; fechaExpiracion: string };
   qrImage: string;

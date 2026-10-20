@@ -13,6 +13,11 @@
 
 <main class="admin-page py-4">
   <div class="container-fluid px-4 px-lg-5">
+    @if (demoReadOnly) {
+      <div class="alert alert-info fw-semibold shadow-sm" role="status">
+        🔒 Demo pública de solo lectura: puede consultar operadores y verificar credenciales QR. Los cambios están deshabilitados.
+      </div>
+    }
     @if (message) {
       <div class="alert alert-success fw-semibold shadow-sm">{{ message }}</div>
     }
@@ -66,7 +71,7 @@
             </div>
           </div>
           <div class="col-12 col-lg-4 text-lg-end">
-            <button class="btn btn-saet btn-lg w-100 w-lg-auto" (click)="openNewModal()">➕ Nuevo Operador</button>
+            <button class="btn btn-saet btn-lg w-100 w-lg-auto" (click)="openNewModal()" [disabled]="demoReadOnly">➕ Nuevo Operador</button>
           </div>
         </div>
       </div>
@@ -106,13 +111,13 @@
                 </td>
                 <td>
                   <div class="d-flex justify-content-center flex-wrap gap-2">
-                    <button class="btn btn-outline-primary btn-sm" (click)="openEditModal(op)">✏️</button>
-                    <button class="btn btn-primary btn-sm" (click)="generate(op)" [disabled]="op.estado !== 'ACTIVO'">QR</button>
+                    <button class="btn btn-outline-primary btn-sm" (click)="openEditModal(op)" [disabled]="demoReadOnly">✏️</button>
+                    <button class="btn btn-primary btn-sm" (click)="generate(op)" [disabled]="demoReadOnly || op.estado !== 'ACTIVO'">QR</button>
                     @if (isAdmin) {
-                      <button class="btn btn-outline-success btn-sm" (click)="change(op, 'ACTIVO')">✅</button>
-                      <button class="btn btn-outline-warning btn-sm" (click)="change(op, 'SUSPENDIDO')">⚠️</button>
-                      <button class="btn btn-outline-danger btn-sm" (click)="change(op, 'REVOCADO')">🚫</button>
-                      <button class="btn btn-danger btn-sm" (click)="remove(op)">🗑️</button>
+                      <button class="btn btn-outline-success btn-sm" (click)="change(op, 'ACTIVO')" [disabled]="demoReadOnly">✅</button>
+                      <button class="btn btn-outline-warning btn-sm" (click)="change(op, 'SUSPENDIDO')" [disabled]="demoReadOnly">⚠️</button>
+                      <button class="btn btn-outline-danger btn-sm" (click)="change(op, 'REVOCADO')" [disabled]="demoReadOnly">🚫</button>
+                      <button class="btn btn-danger btn-sm" (click)="remove(op)" [disabled]="demoReadOnly">🗑️</button>
                     }
                   </div>
                 </td>

@@ -4,6 +4,10 @@
   --saet-info: #00bcd4;
 }
 
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
 html, body {
   width: 100%;
   min-height: 100%;
