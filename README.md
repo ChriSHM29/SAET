@@ -152,6 +152,28 @@ http://localhost:4200
 
 El frontend usa `proxy.conf.json` para redirigir `/api` hacia el backend local. Por defecto apunta a `http://localhost:3015`.
 
+## Despliegue reproducible con Docker
+
+El contenedor construye Angular y sirve la SPA desde el mismo proceso Express que expone la API. MySQL se ejecuta como servicio separado y carga el esquema la primera vez que se crea el volumen.
+
+```bash
+cp .env.docker.example .env
+# Reemplazar todas las claves y contraseñas de ejemplo.
+docker compose up --build -d
+```
+
+En Windows PowerShell:
+
+```powershell
+Copy-Item .env.docker.example .env
+# Reemplazar todas las claves y contraseñas de ejemplo.
+docker compose up --build -d
+```
+
+La aplicación queda disponible en `http://localhost:3015`. La verificación de salud está en `GET /api/health`.
+
+Antes de un despliegue público, configurar valores aleatorios para `JWT_SECRET` y `QR_SECRET`, contraseñas nuevas para MySQL y el origen público permitido en `CORS_ORIGIN`. En modo producción el backend se niega a iniciar si falta alguna variable obligatoria.
+
 ## Scripts utiles
 
 Backend:

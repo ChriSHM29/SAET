@@ -1,0 +1,45 @@
+services:
+  database:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: saet_db
+      MYSQL_USER: ${DB_USER:-saet_user}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD en .env}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Define DB_ROOT_PASSWORD en .env}
+    volumes:
+      - saet_mysql_data:/var/lib/mysql
+      - ./backend/database.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build: .
+    ports:
+      - "${PORT:-3015}:3015"
+    environment:
+      NODE_ENV: production
+      PORT: 3015
+      DB_HOST: database
+      DB_PORT: 3306
+      DB_NAME: saet_db
+      DB_USER: ${DB_USER:-saet_user}
+      DB_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD en .env}
+      JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET en .env}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-2h}
+      QR_SECRET: ${QR_SECRET:?Define QR_SECRET en .env}
+      QR_EXPIRES_IN_MINUTES: ${QR_EXPIRES_IN_MINUTES:-43200}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3015}
+    depends_on:
+      database:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3015/api/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  saet_mysql_data:

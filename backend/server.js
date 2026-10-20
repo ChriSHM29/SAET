@@ -22,6 +22,14 @@ const app = express();
 const PORT = Number(process.env.PORT) || 3015;
 const corsOrigin = process.env.CORS_ORIGIN || true;
 
+if (process.env.NODE_ENV === 'production') {
+  const required = ['DB_HOST', 'DB_USER', 'DB_PASSWORD', 'DB_NAME', 'JWT_SECRET', 'QR_SECRET'];
+  const missing = required.filter(name => !process.env[name]?.trim());
+  if (missing.length > 0) {
+    throw new Error(`Faltan variables requeridas en producción: ${missing.join(', ')}`);
+  }
+}
+
 // Seguridad básica. En desarrollo se desactiva CSP para que Angular pueda consumir la API sin bloqueos.
 app.use(helmet({
   contentSecurityPolicy: false
